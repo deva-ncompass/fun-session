@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Office Event Polling</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: #f8fafc;
+            color: #2d3748;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fcfcfc;
+            border-radius: 8px;
+            padding: 32px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e8e8e8;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 32px;
+            color: #2d3748;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        h2 {
+            color: #2d3748;
+            margin-bottom: 24px;
+            font-size: 24px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        input, select, textarea, button {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        select {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 15px 20px;
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        select:hover {
+            border-color: #4ecdc4;
+            box-shadow: 0 4px 15px rgba(78, 205, 196, 0.2);
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #4ecdc4;
+            box-shadow: 0 0 0 3px rgba(78, 205, 196, 0.2);
+        }
+
+        select option {
+            background: #fff;
+            color: #333;
+            padding: 12px;
+            font-size: 16px;
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        button {
+            background: linear-gradient(45deg, #4ecdc4, #45b7d1);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+
+        button:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .admin-button {
+            background: linear-gradient(45deg, #ff6b6b, #ffa500);
+            width: auto;
+            padding: 8px 16px;
+            margin: 5px;
+            display: inline-block;
+        }
+
+        .username-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .remove-btn {
+            background: #ff4757;
+            width: auto;
+            padding: 5px 10px;
+            margin: 0;
+            font-size: 12px;
+        }
+
+        .error {
+            background: rgba(255, 71, 87, 0.2);
+            color: #ff4757;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border: 1px solid #ff4757;
+        }
+
+        .success {
+            background: rgba(78, 205, 196, 0.2);
+            color: #4ecdc4;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border: 1px solid #4ecdc4;
+        }
+
+        .poll-question {
+            background: #fafafa;
+            padding: 24px;
+            margin: 24px 0;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .award-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 20px;
+            line-height: 1.3;
+        }
+
+        .award-description {
+            color: #4a5568;
+            font-size: 18px;
+            margin-bottom: 16px;
+            line-height: 1.6;
+            font-weight: 400;
+            padding: 12px 16px;
+            background: #f1f5f9;
+            border-radius: 6px;
+            border-left: 4px solid #cbd5e0;
+        }
+
+        .loading {
+            text-align: center;
+            color: #45b7d1;
+            font-size: 18px;
+            padding: 20px;
+        }
+
+        .admin-badge {
+            background: linear-gradient(45deg, #ff6b6b, #ffa500);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .vote-breakdown {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #4ecdc4;
+        }
+
+        .voter-info {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border-left: 3px solid #45b7d1;
+        }
+
+        .voter-email {
+            font-weight: bold;
+            color: #4ecdc4;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .vote-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .vote-item:last-child {
+            border-bottom: none;
+        }
+
+        .category-name {
+            color: #45b7d1;
+            font-size: 12px;
+            flex: 1;
+            margin-right: 10px;
+        }
+
+        .voted-person {
+            color: #ffffff;
+            font-weight: bold;
+            background: rgba(78, 205, 196, 0.2);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .no-votes {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-style: italic;
+            padding: 20px;
+        }
+
+        .stats-summary {
+            background: linear-gradient(45deg, rgba(78, 205, 196, 0.1), rgba(69, 183, 209, 0.1));
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .stats-item {
+            display: inline-block;
+            margin: 0 15px;
+            color: #4ecdc4;
+            font-weight: bold;
+        }
+
+        .user-management-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 3px solid #45b7d1;
+        }
+
+        .user-info-section {
+            flex: 1;
+        }
+
+        .user-email-display {
+            color: #4ecdc4;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .user-status {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .user-status.voted {
+            color: #4ecdc4;
+        }
+
+        .user-status.pending {
+            color: #ffa500;
+        }
+
+        .remove-user-btn {
+            background: linear-gradient(45deg, #ff4757, #ff3742);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-left: 10px;
+        }
+
+        .remove-user-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(255, 71, 87, 0.4);
+        }
+
+        .device-info {
+            background: #f8f9fa;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+            font-size: 13px;
+            color: #495057;
+        }
+
+        .device-info-toggle {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            margin-left: 8px;
+        }
+
+        .device-info-details {
+            display: none;
+            margin-top: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .device-info-details.show {
+            display: block;
+        }
+
+        .device-item {
+            margin: 2px 0;
+            padding: 2px 0;
+            border-bottom: 1px solid #f1f3f4;
+        }
+
+        .device-label {
+            font-weight: 600;
+            color: #495057;
+            display: inline-block;
+            width: 140px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="admin-badge">🔧 ADMIN PANEL</div>
+        <h1>🗳️ Anonymous Voting - Admin</h1>
+        
+        <!-- Loading State -->
+        <div id="loading" class="loading">
+            Loading...
+        </div>
+
+        <!-- Admin Section -->
+        <div id="adminSection" class="section hidden">
+            <h2>Manage Users</h2>
+            
+            <div>
+                <h3>Add Usernames</h3>
+                <input type="text" id="usernameInput" placeholder="Enter username">
+                <button class="admin-button" onclick="addUsername()">Add Username</button>
+                <div id="usernamesList"></div>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <h3>Poll Control</h3>
+                <button class="admin-button" onclick="startPoll()" id="startPollBtn">Start Poll</button>
+                <button class="admin-button" onclick="endPoll()" id="endPollBtn" disabled>End Poll</button>
+                <button class="admin-button" onclick="resetPoll()" id="resetPollBtn">Reset Poll</button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="section hidden">
+            <h2>Live Poll Results</h2>
+            <div id="resultsContent"></div>
+        </div>
+
+        <!-- Detailed Voting Breakdown -->
+        <div id="votingBreakdownSection" class="section hidden">
+            <h2>📊 Detailed Voting Breakdown</h2>
+            <div id="votingBreakdownContent"></div>
+        </div>
+
+        <!-- User Management Section -->
+        <div id="userManagementSection" class="section hidden">
+            <h2>👥 User Management</h2>
+            <div id="userManagementContent"></div>
+        </div>
+
+        <!-- Status Messages -->
+        <div id="statusMessage"></div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        // Firebase imports
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, doc, setDoc, getDoc, getDocs, onSnapshot, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBH6CPiQ5vs8oYGYsHyCQxcdvK7MeGEfss",
+            authDomain: "fun-event-b9b2d.firebaseapp.com",
+            projectId: "fun-event-b9b2d",
+            storageBucket: "fun-event-b9b2d.firebasestorage.app",
+            messagingSenderId: "592212325423",
+            appId: "1:592212325423:web:4e98154bf3f3f796a9c2da"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Award categories with descriptions
+        const AWARD_TITLES = [
+            {
+                title: 'The "Snack Bar Sentinel" Award',
+                description: 'For the person who\'s always first in line for a second serving of snacks.'
+            },
+            {
+                title: 'The "Keka Forgetful" Award',
+                description: 'For the colleague who constantly misses their sign-in or sign-out.'
+            },
+            {
+                title: 'The "Most Likely to Be Found at the Cafe Bar" Award',
+                description: 'For the one who\'s a true connoisseur of caffeine and conversations.'
+            },
+            {
+                title: 'The "Most Likely to Be Found in the Game Room" Award',
+                description: 'For the person who\'s a regular at the Carrom or Foosball table.'
+            },
+            {
+                title: 'The "Official Office Comedian" Award',
+                description: 'For the colleague who always knows how to make everyone laugh.'
+            },
+            {
+                title: 'The "King/Queen of Chaos" Award',
+                description: 'For the person whose desk is a monument to organized clutter.'
+            },
+            {
+                title: 'The "Fastest Fingers on the Keyboard" Award',
+                description: 'For the one whose typing speed sounds like a drum solo.'
+            },
+            {
+                title: 'The "Slack Survivor" Award',
+                description: 'For the colleague who\'s an expert at leaving you on Seenzone in slack.'
+            }
+        ];
+
+        // Global variables
+        let pollActive = false;
+        let usernames = [];
+
+        // Make functions globally available
+        window.addUsername = addUsername;
+        window.removeUsername = removeUsername;
+        window.startPoll = startPoll;
+        window.endPoll = endPoll;
+        window.resetPoll = resetPoll;
+        window.removeIPVotes = removeIPVotes;
+
+        // Initialize admin app
+        async function initApp() {
+            try {
+                await loadPollState();
+                await loadUsernames();
+                setupRealtimeListeners();
+                await loadResults();
+                await loadVotingBreakdown();
+                await loadUserManagement();
+                
+                document.getElementById('adminSection').classList.remove('hidden');
+                updateAdminUI();
+            } catch (error) {
+                console.error('Error initializing admin app:', error);
+                showError('Failed to initialize admin panel. Please refresh the page.');
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+            }
+        }
+
+        async function loadPollState() {
+            try {
+                const pollDoc = await getDoc(doc(db, 'poll', 'current'));
+                if (pollDoc.exists()) {
+                    const pollData = pollDoc.data();
+                    pollActive = pollData.active || false;
+                }
+            } catch (error) {
+                console.error('Error loading poll state:', error);
+            }
+        }
+
+        async function loadUsernames() {
+            try {
+                const usernamesSnapshot = await getDocs(collection(db, 'usernames'));
+                usernames = usernamesSnapshot.docs.map(doc => ({ 
+                    id: doc.id, 
+                    name: doc.data().name 
+                }));
+                updateUsernamesList();
+            } catch (error) {
+                console.error('Error loading usernames:', error);
+            }
+        }
+
+        function updateUsernamesList() {
+            const container = document.getElementById('usernamesList');
+            container.innerHTML = '';
+            
+            usernames.forEach(username => {
+                const div = document.createElement('div');
+                div.className = 'username-item';
+                div.innerHTML = `
+                    <span>${username.name}</span>
+                    <button class="remove-btn" onclick="removeUsername('${username.id}')">Remove</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        async function addUsername() {
+            const input = document.getElementById('usernameInput');
+            const name = input.value.trim();
+            
+            if (!name) return;
+            
+            try {
+                await setDoc(doc(db, 'usernames', name), {
+                    name: name,
+                    addedAt: new Date()
+                });
+                
+                input.value = '';
+                showSuccess('Username added successfully!');
+            } catch (error) {
+                console.error('Error adding username:', error);
+                showError('Failed to add username.');
+            }
+        }
+
+        async function removeUsername(usernameId) {
+            try {
+                await deleteDoc(doc(db, 'usernames', usernameId));
+                showSuccess('Username removed successfully!');
+            } catch (error) {
+                console.error('Error removing username:', error);
+                showError('Failed to remove username.');
+            }
+        }
+
+        async function startPoll() {
+            if (usernames.length === 0) {
+                showError('Please add at least one username before starting the poll.');
+                return;
+            }
+
+            try {
+                await setDoc(doc(db, 'poll', 'current'), {
+                    active: true,
+                    startedAt: new Date(),
+                    startedBy: 'admin'
+                });
+                
+                showSuccess('Poll started successfully!');
+            } catch (error) {
+                console.error('Error starting poll:', error);
+                showError('Failed to start poll.');
+            }
+        }
+
+        async function endPoll() {
+            try {
+                await updateDoc(doc(db, 'poll', 'current'), {
+                    active: false,
+                    endedAt: new Date(),
+                    endedBy: 'admin'
+                });
+                
+                showSuccess('Poll ended successfully!');
+            } catch (error) {
+                console.error('Error ending poll:', error);
+                showError('Failed to end poll.');
+            }
+        }
+
+        async function resetPoll() {
+            try {
+                // Delete all votes
+                const votesSnapshot = await getDocs(collection(db, 'votes'));
+                const deletePromises = votesSnapshot.docs.map(doc => deleteDoc(doc.ref));
+                await Promise.all(deletePromises);
+
+                // Reset poll state
+                await setDoc(doc(db, 'poll', 'current'), {
+                    active: false,
+                    resetAt: new Date(),
+                    resetBy: 'admin'
+                });
+
+                showSuccess('Poll reset successfully!');
+                await loadResults(); // Refresh results
+                await loadVotingBreakdown(); // Refresh breakdown
+            } catch (error) {
+                console.error('Error resetting poll:', error);
+                showError('Failed to reset poll.');
+            }
+        }
+
+        function updateAdminUI() {
+            const startBtn = document.getElementById('startPollBtn');
+            const endBtn = document.getElementById('endPollBtn');
+            
+            startBtn.disabled = pollActive;
+            endBtn.disabled = !pollActive;
+        }
+
+        async function loadResults() {
+            try {
+                const votesSnapshot = await getDocs(collection(db, 'votes'));
+                const allVotes = votesSnapshot.docs.map(doc => doc.data());
+
+                if (allVotes.length === 0) {
+                    document.getElementById('resultsSection').classList.remove('hidden');
+                    document.getElementById('resultsContent').innerHTML = '<p>No votes yet</p>';
+                    return;
+                }
+
+                document.getElementById('resultsSection').classList.remove('hidden');
+
+                // Calculate results
+                const results = {};
+                AWARD_TITLES.forEach(award => {
+                    results[award.title] = {};
+                });
+
+                allVotes.forEach(vote => {
+                    Object.entries(vote.votes).forEach(([category, nominee]) => {
+                        if (!results[category][nominee]) {
+                            results[category][nominee] = 0;
+                        }
+                        results[category][nominee]++;
+                    });
+                });
+
+                // Display results
+                const container = document.getElementById('resultsContent');
+                container.innerHTML = '';
+
+                // Show total votes
+                const totalDiv = document.createElement('div');
+                totalDiv.className = 'success';
+                totalDiv.innerHTML = `📊 Total Participants: ${allVotes.length}`;
+                container.appendChild(totalDiv);
+
+                AWARD_TITLES.forEach(award => {
+                    const resultDiv = document.createElement('div');
+                    resultDiv.className = 'poll-question';
+                    
+                    const categoryResults = results[award.title];
+                    const sortedResults = Object.entries(categoryResults)
+                        .sort(([,a], [,b]) => b - a);
+
+                    let resultHTML = `<div class="award-title">${award.title}</div><div class="award-description">${award.description}</div>`;
+                    
+                    if (sortedResults.length === 0) {
+                        resultHTML += '<p>No votes yet</p>';
+                    } else {
+                        sortedResults.forEach(([nominee, count], index) => {
+                            const percentage = ((count / allVotes.length) * 100).toFixed(1);
+                            const position = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '';
+                            resultHTML += `
+                                <div style="margin: 5px 0; padding: 8px; background: rgba(255,255,255,0.05); border-radius: 5px;">
+                                    ${position} ${nominee}: ${count} votes (${percentage}%)
+                                </div>
+                            `;
+                        });
+                    }
+                    
+                    resultDiv.innerHTML = resultHTML;
+                    container.appendChild(resultDiv);
+                });
+
+            } catch (error) {
+                console.error('Error loading results:', error);
+            }
+        }
+
+        async function loadVotingBreakdown() {
+            try {
+                const votesSnapshot = await getDocs(collection(db, 'votes'));
+                const allVotes = votesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+                if (allVotes.length === 0) {
+                    document.getElementById('votingBreakdownSection').classList.add('hidden');
+                    return;
+                }
+
+                document.getElementById('votingBreakdownSection').classList.remove('hidden');
+                const container = document.getElementById('votingBreakdownContent');
+                container.innerHTML = '';
+
+                // Add summary statistics
+                const statsDiv = document.createElement('div');
+                statsDiv.className = 'stats-summary';
+                
+                const totalVoted = allVotes.length;
+                const uniqueIPs = new Set(allVotes.map(vote => vote.ipAddress)).size;
+                
+                statsDiv.innerHTML = `
+                    <div class="stats-item">� Total Votes: ${totalVoted}</div>
+                    <div class="stats-item">🌐 Unique IPs: ${uniqueIPs}</div>
+                    <div class="stats-item">🔒 Anonymous Voting</div>
+                `;
+                container.appendChild(statsDiv);
+
+                // Sort votes by submission time
+                allVotes.sort((a, b) => new Date(b.submittedAt.seconds * 1000) - new Date(a.submittedAt.seconds * 1000));
+
+                // Display each vote's breakdown
+                allVotes.forEach((vote, index) => {
+                    const voterDiv = document.createElement('div');
+                    voterDiv.className = 'voter-info';
+                    
+                    const submittedTime = vote.submittedAt ? new Date(vote.submittedAt.seconds * 1000).toLocaleString() : 'Unknown';
+                    const ipAddress = vote.ipAddress || 'Unknown';
+                    const deviceInfo = vote.deviceInfo || {};
+                    
+                    let voterHTML = `
+                        <div class="voter-email">🗳️ Vote #${index + 1}</div>
+                        <div style="font-size: 12px; color: rgba(255,255,255,0.6); margin-bottom: 8px;">
+                            🌐 IP: ${ipAddress} | ⏰ ${submittedTime}
+                            <button class="device-info-toggle" onclick="toggleDeviceInfo('device-${vote.id}')">Device Info</button>
+                        </div>
+                        <div class="device-info">
+                            <div class="device-info-details" id="device-${vote.id}">
+                                <div class="device-item"><span class="device-label">Browser:</span> ${deviceInfo.browser || 'Unknown'}</div>
+                                <div class="device-item"><span class="device-label">Platform:</span> ${deviceInfo.platform || 'Unknown'}</div>
+                                <div class="device-item"><span class="device-label">Screen:</span> ${deviceInfo.screenResolution || 'Unknown'}</div>
+                                <div class="device-item"><span class="device-label">Available Screen:</span> ${deviceInfo.availableScreen || 'Unknown'}</div>
+                                <div class="device-item"><span class="device-label">Color Depth:</span> ${deviceInfo.colorDepth || 'Unknown'}</div>
+                                <div class="device-item"><span class="device-label">Pixel Density:</span> ${deviceInfo.pixelRatio || 'Unknown'}</div>
+                                <div class="device-item"><span class="device-label">CPU Cores:</span> ${deviceInfo.hardwareConcurrency || 'Unknown'}</div>
+                                <div class="device-item"><span class="device-label">Memory:</span> ${deviceInfo.deviceMemory || 'Unknown'} GB</div>
+                                <div class="device-item"><span class="device-label">Language:</span> ${deviceInfo.language || 'Unknown'}</div>
+                                <div class="device-item"><span class="device-label">Languages:</span> ${deviceInfo.languages || 'Unknown'}</div>
+                                <div class="device-item"><span class="device-label">Timezone:</span> ${deviceInfo.timezone || 'Unknown'}</div>
+                                <div class="device-item"><span class="device-label">Touch Support:</span> ${deviceInfo.touchSupport ? 'Yes' : 'No'}</div>
+                                <div class="device-item"><span class="device-label">Online:</span> ${deviceInfo.onLine ? 'Yes' : 'No'}</div>
+                                <div class="device-item"><span class="device-label">Cookies Enabled:</span> ${deviceInfo.cookieEnabled ? 'Yes' : 'No'}</div>
+                                <div class="device-item"><span class="device-label">Do Not Track:</span> ${deviceInfo.doNotTrack || 'Not set'}</div>
+                                <div class="device-item"><span class="device-label">Java Enabled:</span> ${deviceInfo.javaEnabled ? 'Yes' : 'No'}</div>
+                                <div class="device-item"><span class="device-label">PDF Viewer:</span> ${deviceInfo.pdfViewerEnabled ? 'Yes' : 'No'}</div>
+                                <div class="device-item"><span class="device-label">WebDriver:</span> ${deviceInfo.webdriver ? 'Yes' : 'No'}</div>
+                                <div class="device-item"><span class="device-label">Connection:</span> ${deviceInfo.connection || 'Unknown'}</div>
+                                <div class="device-item"><span class="device-label">User Agent:</span> ${deviceInfo.userAgent || 'Unknown'}</div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    AWARD_TITLES.forEach(award => {
+                        const votedPerson = vote.votes[award.title] || 'No vote';
+                        voterHTML += `
+                            <div class="vote-item">
+                                <span class="category-name">${award.title.replace('The "', '').replace('" Award', '')}</span>
+                                <span class="voted-person">${votedPerson}</span>
+                            </div>
+                        `;
+                    });
+                    
+                    voterDiv.innerHTML = voterHTML;
+                    container.appendChild(voterDiv);
+                });
+
+            } catch (error) {
+                console.error('Error loading voting breakdown:', error);
+            }
+        }
+
+        function toggleDeviceInfo(deviceId) {
+            const element = document.getElementById(deviceId);
+            element.classList.toggle('show');
+        }
+
+        async function loadUserManagement() {
+            try {
+                const votesSnapshot = await getDocs(collection(db, 'votes'));
+                const allVotes = votesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+                document.getElementById('userManagementSection').classList.remove('hidden');
+                const container = document.getElementById('userManagementContent');
+                container.innerHTML = '';
+
+                // Show IP-based management instead of user management
+                const ipVotes = {};
+                allVotes.forEach(vote => {
+                    const ip = vote.ipAddress || 'Unknown';
+                    if (!ipVotes[ip]) {
+                        ipVotes[ip] = [];
+                    }
+                    ipVotes[ip].push(vote);
+                });
+
+                if (Object.keys(ipVotes).length === 0) {
+                    container.innerHTML = '<div class="no-users">No votes submitted yet</div>';
+                    return;
+                }
+
+                // Display each IP and their votes
+                Object.entries(ipVotes).forEach(([ip, votes]) => {
+                    const ipDiv = document.createElement('div');
+                    ipDiv.className = 'user-management-item';
+                    
+                    const voteCount = votes.length;
+                    const lastVote = votes.sort((a, b) => new Date(b.submittedAt.seconds * 1000) - new Date(a.submittedAt.seconds * 1000))[0];
+                    const lastVoteTime = lastVote.submittedAt ? new Date(lastVote.submittedAt.seconds * 1000).toLocaleString() : 'Unknown';
+                    
+                    ipDiv.innerHTML = `
+                        <div class="user-info-section">
+                            <div class="user-email-display">🌐 IP: ${ip}</div>
+                            <div class="user-status voted">
+                                ✅ ${voteCount} vote(s) | Last: ${lastVoteTime}
+                            </div>
+                        </div>
+                        <button class="remove-user-btn" onclick="removeIPVotes('${ip}')">
+                            🗑️ Remove All Votes
+                        </button>
+                    `;
+                    
+                    container.appendChild(ipDiv);
+                });
+
+            } catch (error) {
+                console.error('Error loading user management:', error);
+            }
+        }
+
+        async function removeIPVotes(ipAddress) {
+            if (!confirm(`Are you sure you want to remove all votes from IP ${ipAddress}? This action cannot be undone.`)) {
+                return;
+            }
+
+            try {
+                const votesSnapshot = await getDocs(collection(db, 'votes'));
+                const votesToDelete = votesSnapshot.docs.filter(doc => doc.data().ipAddress === ipAddress);
+                
+                const deletePromises = votesToDelete.map(doc => deleteDoc(doc.ref));
+                await Promise.all(deletePromises);
+
+                showSuccess(`All votes from IP ${ipAddress} have been removed successfully!`);
+                
+                // Refresh all sections
+                await loadUserManagement();
+                await loadVotingBreakdown();
+                await loadResults();
+                
+            } catch (error) {
+                console.error('Error removing IP votes:', error);
+                showError('Failed to remove votes. Please try again.');
+            }
+        }
+
+        function setupRealtimeListeners() {
+            // Listen to poll state changes
+            onSnapshot(doc(db, 'poll', 'current'), (doc) => {
+                if (doc.exists()) {
+                    const data = doc.data();
+                    pollActive = data.active || false;
+                    updateAdminUI();
+                }
+            });
+
+            // Listen to usernames changes
+            onSnapshot(collection(db, 'usernames'), (snapshot) => {
+                usernames = snapshot.docs.map(doc => ({ 
+                    id: doc.id, 
+                    name: doc.data().name 
+                }));
+                updateUsernamesList();
+            });
+
+            // Listen to votes changes for real-time results
+            onSnapshot(collection(db, 'votes'), (snapshot) => {
+                loadResults();
+                loadVotingBreakdown();
+                loadUserManagement();
+            });
+
+            // Listen to users changes for real-time user management
+            onSnapshot(collection(db, 'users'), (snapshot) => {
+                loadUserManagement();
+                loadVotingBreakdown();
+                loadResults();
+            });
+        }
+
+        function showError(message) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.innerHTML = `<div class="error">${message}</div>`;
+            setTimeout(() => statusDiv.innerHTML = '', 5000);
+        }
+
+        function showSuccess(message) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.innerHTML = `<div class="success">${message}</div>`;
+            setTimeout(() => statusDiv.innerHTML = '', 3000);
+        }
+
+        // Initialize the admin app when the page loads
+        initApp();
+    </script>
+</body>
+</html>
